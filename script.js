@@ -183,6 +183,7 @@ function reveal() {
     });
     out.insertAdjacentHTML("beforeend",
       `<div class="entry summary"><h3>✦ 루나의 한마디 ✦</h3><p>${summary()}</p></div>`);
+    showPremiumOffer();
     $("#hint").textContent = "";
     $("#again").classList.remove("hidden");
   }, slots.length * 450 + 700);
@@ -199,4 +200,160 @@ function summary() {
 
 function escapeHtml(s) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* ---------- 프리미엄 리딩 (코인 결제) ---------- */
+// 결제 서버(server/server.js)가 있을 때만 버튼이 보여요. GitHub Pages 에서는 숨겨져요.
+let server = null;
+let pollTimer = null;
+const PAID_STATUS_TEXT = {
+  waiting: "입금을 기다리는 중…",
+  confirming: "블록체인에서 확인 중…",
+  confirmed: "입금 확인 완료!",
+  sending: "입금 확인 완료!",
+  finished: "결제 완료!",
+  partially_paid: "금액이 부족하게 들어왔어요. 차액을 보내 주세요.",
+  failed: "결제가 실패했어요. 다시 시도해 주세요.",
+  expired: "결제 시간이 만료됐어요. 다시 시도해 주세요.",
+  refunded: "환불된 결제예요.",
+};
+
+fetch("/api/health").then((r) => r.ok ? r.json() : null).then((h) => {
+  server = h && h.ok ? h : null;
+  if (server) resumeOrder();
+}).catch(() => {});
+
+function showPremiumOffer() {
+  if (!server) return;
+  $("#reading").insertAdjacentHTML("beforeend", `
+    <div class="entry premium-offer" id="premiumOffer">
+      <h3>✨ 더 깊이 알고 싶나요?</h3>
+      <p>카드마다 <b>연애 · 일 · 조언</b> 심층 해석을 열어 드려요.</p>
+      <button class="cta premium-btn" id="premiumBtn">🔮 프리미엄 리딩 열기 · $${server.priceUsd} 코인 결제</button>
+    </div>`);
+  $("#premiumBtn").addEventListener("click", openPay);
+}
+
+function openPay() {
+  $("#payPrice").textContent = `$${server.priceUsd} 상당`;
+  $("#paySandbox").classList.toggle("hidden", !server.sandbox);
+  $("#payStep1").classList.remove("hidden");
+  $("#payStep2").classList.add("hidden");
+  $("#payError").classList.add("hidden");
+  $("#payModal").classList.remove("hidden");
+}
+
+function closePay() {
+  $("#payModal").classList.add("hidden");
+  clearInterval(pollTimer);
+}
+$("#payClose").addEventListener("click", closePay);
+$("#payModal").addEventListener("click", (e) => e.target.id === "payModal" && closePay());
+
+document.querySelectorAll(".coin").forEach((b) => b.addEventListener("click", async () => {
+  document.querySelectorAll(".coin").forEach((x) => (x.disabled = true));
+  $("#payError").classList.add("hidden");
+  try {
+    const res = await fetch("/api/premium", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        coin: b.dataset.coin,
+        spread: count,
+        cards: picks.map((p) => ({ i: CARDS.indexOf(p.card), r: p.reversed })),
+      }),
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || "결제를 만들지 못했어요.");
+    localStorage.setItem("lunaOrder", JSON.stringify({ id: d.orderId, spread: count,
+      picks: picks.map((p) => ({ i: CARDS.indexOf(p.card), r: p.reversed })) }));
+    $("#payAmount").textContent = `${d.payAmount} ${d.payCurrency.toUpperCase()}`;
+    $("#payAddress").textContent = d.payAddress;
+    $("#payExtra").classList.toggle("hidden", !d.extraId);
+    if (d.extraId) $("#payExtra").textContent = `메모/태그(필수): ${d.extraId}`;
+    setStatus(d.status);
+    $("#payStep1").classList.add("hidden");
+    $("#payStep2").classList.remove("hidden");
+    poll(d.orderId);
+  } catch (e) {
+    $("#payError").textContent = e.message;
+    $("#payError").classList.remove("hidden");
+  } finally {
+    document.querySelectorAll(".coin").forEach((x) => (x.disabled = false));
+  }
+}));
+
+$("#payCopy").addEventListener("click", () => {
+  navigator.clipboard.writeText($("#payAddress").textContent);
+  $("#payCopy").textContent = "복사됨 ✓";
+  setTimeout(() => ($("#payCopy").textContent = "복사"), 1500);
+});
+
+function setStatus(s) {
+  $("#payStatus").textContent = PAID_STATUS_TEXT[s] || s;
+  $(".pay-status").dataset.s = s;
+}
+
+function poll(orderId) {
+  clearInterval(pollTimer);
+  const check = async () => {
+    try {
+      const d = await (await fetch(`/api/premium/${orderId}`)).json();
+      if (d.status) setStatus(d.status);
+      if (d.paid) {
+        clearInterval(pollTimer);
+        setTimeout(() => { closePay(); renderPremium(d.premium); }, 900);
+      }
+      if (["failed", "expired", "refunded"].includes(d.status)) clearInterval(pollTimer);
+    } catch {}
+  };
+  check();
+  pollTimer = setInterval(check, 5000);
+}
+
+function renderPremium(list) {
+  const offer = $("#premiumOffer");
+  if (offer) offer.remove();
+  const html = list.map((p, i) => `
+    <div class="entry premium" style="animation-delay:${i * .15}s">
+      <h3>🔮 ${SPREADS[count][i]} — ${picks[i].card.ko} 심층 해석</h3>
+      <p><b>💗 연애</b> ${p.love}</p>
+      <p><b>💼 일·금전</b> ${p.work}</p>
+      <p><b>🌙 조언</b> ${p.advice}</p>
+      ${p.reversedNote ? `<p class="rev-note">${p.reversedNote}</p>` : ""}
+    </div>`).join("");
+  $("#reading").insertAdjacentHTML("beforeend",
+    `<div class="entry summary premium-head"><h3>✦ 프리미엄 리딩이 열렸어요 ✦</h3><p>결제해 주셔서 고마워요 ♡</p></div>` + html);
+  localStorage.removeItem("lunaOrder");
+}
+
+// 결제 도중 새로고침해도 이어서 확인
+async function resumeOrder() {
+  const saved = JSON.parse(localStorage.getItem("lunaOrder") || "null");
+  if (!saved) return;
+  const d = await (await fetch(`/api/premium/${saved.id}`)).json().catch(() => null);
+  if (!d || !d.status || ["failed", "expired", "refunded"].includes(d.status)) {
+    localStorage.removeItem("lunaOrder");
+    return;
+  }
+  if (!d.paid) return;
+  count = saved.spread;
+  picks = saved.picks.map((p) => ({ card: CARDS[p.i], reversed: p.r }));
+  $("#setup").classList.add("hidden");
+  $("#table").classList.remove("hidden");
+  $("#deck").classList.add("hidden");
+  $("#spread").innerHTML = "";
+  picks.forEach((p, i) => {
+    const slot = document.createElement("div");
+    slot.className = "slot";
+    const c = cardEl(p.card, p.reversed);
+    c.classList.add("flipped");
+    slot.appendChild(c);
+    slot.insertAdjacentHTML("beforeend", `<div class="pos">${SPREADS[count][i]}</div>`);
+    $("#spread").appendChild(slot);
+  });
+  $("#reading").innerHTML = "";
+  $("#again").classList.remove("hidden");
+  renderPremium(d.premium);
+  $("#table").scrollIntoView({ behavior: "smooth" });
 }

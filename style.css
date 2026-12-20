@@ -285,3 +285,46 @@ footer { text-align: center; padding: 30px; font-size: .8rem; opacity: .55; posi
 
 /* 캐릭터 반짝이 */
 .chara .tw { transform-box: fill-box; transform-origin: center; animation: twinkle 2.2s ease-in-out infinite; }
+
+/* 프리미엄 리딩 */
+.premium-offer { text-align: center; border-left-color: var(--gold);
+  background: linear-gradient(135deg, rgba(255, 95, 162, .22), rgba(155, 92, 255, .25)); }
+.premium-btn { margin-top: 12px; animation: glow 1.8s ease-in-out infinite; }
+.entry.premium { border-left-color: var(--gold); }
+.entry.premium p { margin-top: 6px; }
+.entry.premium b { color: var(--rose); margin-right: 4px; }
+.rev-note { font-size: .85rem; opacity: .75; }
+
+/* 결제 창 */
+.modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
+  background: rgba(8, 2, 20, .75); backdrop-filter: blur(6px); padding: 16px; }
+.modal-box { position: relative; width: min(460px, 100%); padding: 28px 24px; border-radius: 24px; text-align: center;
+  background: linear-gradient(160deg, #2a0f4d, #160628); border: 1px solid rgba(255, 217, 138, .5);
+  box-shadow: 0 0 60px rgba(255, 95, 162, .45); animation: rise .4s ease-out; }
+.modal-box h2 { font-family: "Gowun Batang", serif; color: var(--gold); }
+.modal-close { position: absolute; top: 10px; right: 14px; background: none; border: none;
+  color: var(--text); font-size: 1.6rem; cursor: pointer; opacity: .7; }
+.pay-sub { font-size: .9rem; opacity: .85; margin: 6px 0 4px; }
+.pay-sandbox { display: inline-block; margin: 6px 0; padding: 3px 10px; border-radius: 999px;
+  background: rgba(94, 234, 212, .18); color: #5eead4; font-size: .78rem; }
+.pay-label { margin: 16px 0 10px; color: var(--rose); font-size: .9rem; }
+.coins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.coin { padding: 12px 6px; border-radius: 14px; cursor: pointer; font: inherit; color: var(--text);
+  background: rgba(13, 6, 32, .7); border: 1px solid rgba(255, 217, 138, .35); transition: .2s; }
+.coin b { display: block; font-size: 1rem; }
+.coin small { opacity: .6; font-size: .7rem; }
+.coin:hover:not(:disabled) { border-color: var(--gold); box-shadow: 0 0 16px rgba(255, 217, 138, .45); transform: translateY(-2px); }
+.coin:disabled { opacity: .5; cursor: wait; }
+.pay-amount { font-family: "Cinzel Decorative", serif; font-size: 1.5rem; color: var(--gold);
+  text-shadow: 0 0 12px rgba(255, 217, 138, .6); margin-bottom: 10px; }
+.pay-addr { display: flex; gap: 8px; align-items: center; background: rgba(13, 6, 32, .8);
+  border: 1px solid rgba(155, 92, 255, .4); border-radius: 12px; padding: 10px 12px; }
+.pay-addr code { flex: 1; word-break: break-all; font-size: .8rem; text-align: left; }
+.copy { flex-shrink: 0; padding: 6px 12px; border-radius: 999px; border: none; cursor: pointer;
+  background: var(--pink); color: #fff; font: inherit; font-size: .8rem; }
+.pay-extra { margin-top: 8px; color: #fde047; font-size: .85rem; }
+.pay-status { margin-top: 16px; display: flex; gap: 8px; justify-content: center; align-items: center; }
+.pay-status .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); animation: twinkle 1.2s infinite; }
+.pay-status[data-s="finished"] .dot, .pay-status[data-s="confirmed"] .dot, .pay-status[data-s="sending"] .dot { background: #4ade80; animation: none; }
+.pay-status[data-s="failed"] .dot, .pay-status[data-s="expired"] .dot { background: #f87171; animation: none; }
+.pay-error { margin-top: 14px; color: #fca5a5; font-size: .9rem; }

@@ -51,6 +51,40 @@
     </section>
   </main>
 
+  <div id="payModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+    <div class="modal-box">
+      <button class="modal-close" id="payClose" aria-label="닫기">×</button>
+      <h2 id="payTitle">✦ 프리미엄 심층 리딩 ✦</h2>
+      <p class="pay-sub">연애 · 일 · 조언까지, 카드마다 깊은 해석을 열어 드려요</p>
+      <p class="pay-sandbox hidden" id="paySandbox">🧪 테스트 모드 · 실제 돈이 나가지 않아요</p>
+
+      <div id="payStep1">
+        <p class="pay-label">결제할 코인을 골라 주세요 · <b id="payPrice"></b></p>
+        <div class="coins">
+          <button class="coin" data-coin="usdttrc20"><b>₮ USDT</b><small>TRC20</small></button>
+          <button class="coin" data-coin="btc"><b>₿ BTC</b><small>Bitcoin</small></button>
+          <button class="coin" data-coin="eth"><b>Ξ ETH</b><small>Ethereum</small></button>
+          <button class="coin" data-coin="trx"><b>◈ TRX</b><small>Tron</small></button>
+          <button class="coin" data-coin="sol"><b>◎ SOL</b><small>Solana</small></button>
+          <button class="coin" data-coin="ltc"><b>Ł LTC</b><small>Litecoin</small></button>
+        </div>
+      </div>
+
+      <div id="payStep2" class="hidden">
+        <p class="pay-label">아래 주소로 정확한 금액을 보내 주세요</p>
+        <div class="pay-amount"><span id="payAmount"></span></div>
+        <div class="pay-addr">
+          <code id="payAddress"></code>
+          <button id="payCopy" class="copy">복사</button>
+        </div>
+        <p class="pay-extra hidden" id="payExtra"></p>
+        <p class="pay-status"><span class="dot"></span><span id="payStatus">입금을 기다리는 중…</span></p>
+      </div>
+
+      <p class="pay-error hidden" id="payError"></p>
+    </div>
+  </div>
+
   <footer>✦ 오락용 타로입니다. 중요한 결정은 스스로의 마음과 함께 ✦</footer>
 
   <script src="cards.js"></script>
