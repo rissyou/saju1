@@ -53,16 +53,38 @@ function cardEl(card, reversed = false) {
       <div class="face back"></div>
       ${card ? `
       <div class="face front" style="--h:${card.hue}">
+        <div class="art">${characterSVG(CHARACTERS[CARDS.indexOf(card)], card.hue)}</div>
         <span class="num">${card.no}</span>
-        <div class="art">
-          <span class="sparkle s1">✦</span><span class="sparkle s2">✧</span>
-          <span class="sym">${card.sym}</span>
-        </div>
+        <span class="sym">${card.sym}</span>
+        <span class="sparkle s1">✦</span><span class="sparkle s2">✧</span>
         <div class="name"><b>${card.ko}</b><small>${card.en}</small></div>
       </div>` : ""}
     </div>`;
   return el;
 }
+
+/* ---------- 첫 화면 쇼케이스 ---------- */
+(function showcase() {
+  const box = $("#showcase");
+  const featured = [2, 6, 17, 19, 15]; // 여사제, 연인, 별, 태양, 악마
+  featured.forEach((idx, i) => {
+    const el = cardEl(CARDS[idx]);
+    el.classList.add("flipped");
+    el.style.setProperty("--i", i - (featured.length - 1) / 2);
+    el.style.animationDelay = i * 0.12 + "s";
+    box.appendChild(el);
+  });
+  const go = () => {
+    $("#setup").scrollIntoView({ behavior: "smooth", block: "center" });
+    $("#setup").classList.remove("pulse");
+    void $("#setup").offsetWidth;
+    $("#setup").classList.add("pulse");
+    setTimeout(() => $("#q").focus({ preventScroll: true }), 600);
+  };
+  box.addEventListener("click", go);
+  box.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && go());
+  $("#heroCta").addEventListener("click", go);
+})();
 
 /* ---------- 스프레드 선택 ---------- */
 document.querySelectorAll(".spread").forEach((b) =>
