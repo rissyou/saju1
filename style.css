@@ -1,0 +1,219 @@
+:root {
+  --pink: #ff5fa2;
+  --rose: #ff9ccf;
+  --violet: #9b5cff;
+  --night: #0d0620;
+  --gold: #ffd98a;
+  --text: #fbeaff;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  font-family: "Zen Maru Gothic", "Gowun Batang", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 80% 10%, rgba(255, 95, 162, .35), transparent 50%),
+    radial-gradient(ellipse at 10% 90%, rgba(155, 92, 255, .4), transparent 55%),
+    linear-gradient(160deg, #1a0833, var(--night) 60%, #200a2e);
+  overflow-x: hidden;
+}
+
+#sky { position: fixed; inset: 0; z-index: -1; }
+
+/* 벚꽃잎 */
+.petals { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.petal {
+  position: absolute; top: -20px;
+  width: 12px; height: 10px;
+  background: linear-gradient(135deg, #ffd1e6, var(--rose));
+  border-radius: 80% 0 80% 0;
+  opacity: .8;
+  animation: fall linear infinite;
+}
+@keyframes fall {
+  to { transform: translate(var(--dx), 110vh) rotate(720deg); }
+}
+
+/* 헤더 */
+.hero { text-align: center; padding: 56px 20px 24px; position: relative; z-index: 1; }
+.kicker { letter-spacing: .4em; color: var(--rose); font-size: .85rem; }
+h1 {
+  font-family: "Cinzel Decorative", serif;
+  font-size: clamp(2.6rem, 8vw, 5rem);
+  background: linear-gradient(90deg, var(--gold), var(--pink), var(--violet), var(--gold));
+  background-size: 300%;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  animation: shimmer 8s linear infinite;
+  filter: drop-shadow(0 0 18px rgba(255, 95, 162, .55));
+}
+@keyframes shimmer { to { background-position: 300%; } }
+.tagline { font-family: "Gowun Batang", serif; opacity: .85; margin-top: 8px; }
+
+main { max-width: 1100px; margin: 0 auto; padding: 0 16px 60px; position: relative; z-index: 1; }
+
+/* 설정 패널 */
+.panel {
+  max-width: 640px; margin: 0 auto;
+  padding: 28px;
+  border-radius: 24px;
+  background: rgba(40, 14, 70, .55);
+  border: 1px solid rgba(255, 156, 207, .35);
+  box-shadow: 0 0 40px rgba(155, 92, 255, .25), inset 0 0 30px rgba(255, 95, 162, .08);
+  backdrop-filter: blur(10px);
+}
+.question span { display: block; margin-bottom: 8px; color: var(--rose); }
+.question input {
+  width: 100%; padding: 14px 18px;
+  border-radius: 14px; border: 1px solid rgba(255, 156, 207, .4);
+  background: rgba(13, 6, 32, .7); color: var(--text);
+  font: inherit; outline: none;
+}
+.question input:focus { border-color: var(--pink); box-shadow: 0 0 12px rgba(255, 95, 162, .5); }
+
+.spreads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0; }
+.spread {
+  padding: 14px 8px; border-radius: 14px; cursor: pointer;
+  background: rgba(13, 6, 32, .6); color: var(--text);
+  border: 1px solid rgba(155, 92, 255, .4);
+  font: inherit; transition: .25s;
+}
+.spread b { display: block; }
+.spread small { opacity: .7; font-size: .72rem; }
+.spread:hover { transform: translateY(-2px); }
+.spread.active {
+  background: linear-gradient(135deg, rgba(255, 95, 162, .35), rgba(155, 92, 255, .35));
+  border-color: var(--pink);
+  box-shadow: 0 0 16px rgba(255, 95, 162, .45);
+}
+
+.cta {
+  display: block; margin: 0 auto; padding: 14px 40px;
+  border: none; border-radius: 999px; cursor: pointer;
+  font: 700 1.05rem "Zen Maru Gothic", sans-serif; color: #fff;
+  background: linear-gradient(90deg, var(--pink), var(--violet));
+  box-shadow: 0 0 24px rgba(255, 95, 162, .55);
+  transition: .25s;
+}
+.cta:hover { transform: scale(1.05); box-shadow: 0 0 36px rgba(255, 95, 162, .8); }
+.cta.ghost { background: transparent; border: 1px solid var(--pink); margin-top: 30px; }
+
+.hidden { display: none !important; }
+
+/* 테이블 */
+.hint { text-align: center; color: var(--rose); margin: 10px 0 20px; min-height: 1.4em; font-family: "Gowun Batang", serif; }
+
+.deck {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 0; padding: 10px 40px 30px;
+}
+.deck .card { margin: 0 -22px 8px; cursor: pointer; transition: transform .25s, opacity .4s; }
+.deck .card:hover { transform: translateY(-18px) rotate(-3deg); z-index: 5; }
+.deck .card.picked { opacity: 0; pointer-events: none; }
+.deck.shuffling .card { animation: shuffle .5s ease-in-out 2; }
+@keyframes shuffle {
+  50% { transform: translateX(var(--sx)) rotate(var(--sr)); }
+}
+
+/* 카드 */
+.card {
+  --w: 92px;
+  width: var(--w); height: calc(var(--w) * 1.65);
+  perspective: 1000px; position: relative; flex-shrink: 0;
+}
+.card-inner {
+  position: absolute; inset: 0;
+  transform-style: preserve-3d;
+  transition: transform .9s cubic-bezier(.2, .8, .2, 1);
+}
+.card.flipped .card-inner { transform: rotateY(180deg); }
+.face {
+  position: absolute; inset: 0; border-radius: 10px;
+  backface-visibility: hidden; overflow: hidden;
+}
+.back {
+  background:
+    radial-gradient(circle at 50% 50%, transparent 22%, rgba(255, 217, 138, .9) 23%, transparent 25%),
+    radial-gradient(circle at 50% 50%, var(--pink) 0 8%, transparent 9%),
+    repeating-conic-gradient(from 0deg, rgba(255, 156, 207, .25) 0 10deg, transparent 10deg 20deg),
+    linear-gradient(160deg, #3b1268, #170830);
+  border: 2px solid var(--gold);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .5), 0 0 10px rgba(255, 95, 162, .3);
+}
+.back::after {
+  content: ""; position: absolute; inset: 5px;
+  border: 1px solid rgba(255, 217, 138, .5); border-radius: 6px;
+}
+
+.front {
+  transform: rotateY(180deg);
+  border: 2px solid var(--gold);
+  background:
+    radial-gradient(circle at 50% 38%, hsla(var(--h), 100%, 80%, .9), transparent 45%),
+    linear-gradient(170deg, hsl(var(--h), 70%, 35%), hsl(calc(var(--h) + 40), 60%, 14%));
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 8% 6%;
+  box-shadow: 0 0 24px hsla(var(--h), 100%, 70%, .6);
+}
+.front .num { font-family: "Cinzel Decorative", serif; color: var(--gold); font-size: .8em; }
+.front .art {
+  position: relative; width: 70%; aspect-ratio: 1;
+  display: grid; place-items: center;
+}
+.front .art::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  border: 1px solid rgba(255, 217, 138, .7);
+  box-shadow: 0 0 18px hsla(var(--h), 100%, 75%, .8), inset 0 0 18px hsla(var(--h), 100%, 75%, .5);
+  animation: spin 18s linear infinite;
+  background: repeating-conic-gradient(rgba(255,255,255,.12) 0 6deg, transparent 6deg 30deg);
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.front .sym {
+  font-size: 2.6em; color: #fff;
+  text-shadow: 0 0 10px #fff, 0 0 22px hsl(var(--h), 100%, 70%), 0 0 40px var(--pink);
+}
+.front .sparkle { position: absolute; color: var(--gold); font-size: .7em; animation: twinkle 2s infinite; }
+.front .s1 { top: 0; right: 4%; }
+.front .s2 { bottom: 6%; left: 0; animation-delay: .7s; }
+@keyframes twinkle { 50% { opacity: .2; transform: scale(.6); } }
+.front .name { text-align: center; line-height: 1.15; }
+.front .name b { display: block; font-family: "Gowun Batang", serif; font-size: .95em; }
+.front .name small { font-size: .55em; letter-spacing: .08em; opacity: .8; }
+.card.reversed .front { transform: rotateY(180deg) rotateZ(180deg); }
+
+/* 펼친 카드 */
+.spread-area {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 22px;
+}
+.slot { text-align: center; animation: rise .6s ease-out both; }
+.slot .card { --w: 150px; font-size: 15px; margin: 0 auto; }
+.slot .pos { margin-top: 10px; color: var(--rose); font-size: .85rem; letter-spacing: .1em; }
+@keyframes rise { from { opacity: 0; transform: translateY(30px) scale(.9); } }
+
+/* 해석 */
+.reading { max-width: 760px; margin: 34px auto 0; display: grid; gap: 14px; }
+.entry {
+  padding: 18px 22px; border-radius: 18px;
+  background: rgba(40, 14, 70, .6);
+  border-left: 3px solid var(--pink);
+  box-shadow: 0 0 20px rgba(155, 92, 255, .2);
+  animation: rise .6s ease-out both;
+}
+.entry h3 { font-family: "Gowun Batang", serif; color: var(--gold); margin-bottom: 6px; font-size: 1.05rem; }
+.entry h3 .tag {
+  font-size: .7rem; padding: 2px 8px; border-radius: 999px; margin-left: 6px;
+  background: var(--pink); color: #fff; vertical-align: middle;
+}
+.entry h3 .tag.rev { background: var(--violet); }
+.entry p { line-height: 1.7; opacity: .92; }
+.summary { border-left-color: var(--gold); text-align: center; }
+
+footer { text-align: center; padding: 30px; font-size: .8rem; opacity: .55; position: relative; z-index: 1; }
+
+@media (max-width: 600px) {
+  .spreads { grid-template-columns: 1fr; }
+  .deck .card { --w: 64px; margin: 0 -18px 6px; }
+  .slot .card { --w: 110px; font-size: 11px; }
+}

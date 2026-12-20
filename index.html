@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luna Tarot ✦ 달빛 타로</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Gowun+Batang:wght@400;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="sky"></canvas>
+  <div class="petals" aria-hidden="true"></div>
+
+  <header class="hero">
+    <p class="kicker">✦ ルナ・タロット ✦</p>
+    <h1>Luna Tarot</h1>
+    <p class="tagline">달빛 아래, 당신의 운명을 속삭여 드릴게요</p>
+  </header>
+
+  <main>
+    <section class="panel" id="setup">
+      <label class="question">
+        <span>마음속 질문을 떠올려 보세요</span>
+        <input id="q" type="text" maxlength="60" placeholder="예) 그 사람은 나를 어떻게 생각할까?">
+      </label>
+      <div class="spreads">
+        <button class="spread active" data-n="1">
+          <b>원 카드</b><small>오늘의 메시지</small>
+        </button>
+        <button class="spread" data-n="3">
+          <b>쓰리 카드</b><small>과거 · 현재 · 미래</small>
+        </button>
+        <button class="spread" data-n="5">
+          <b>러브 스프레드</b><small>나 · 상대 · 관계 · 장애물 · 결과</small>
+        </button>
+      </div>
+      <button id="start" class="cta">카드 섞기 ✧</button>
+    </section>
+
+    <section id="table" class="hidden">
+      <p class="hint" id="hint"></p>
+      <div id="deck" class="deck"></div>
+      <div id="spread" class="spread-area"></div>
+      <div id="reading" class="reading"></div>
+      <button id="again" class="cta ghost hidden">다시 점치기 ↺</button>
+    </section>
+  </main>
+
+  <footer>✦ 오락용 타로입니다. 중요한 결정은 스스로의 마음과 함께 ✦</footer>
+
+  <script src="cards.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
