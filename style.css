@@ -282,3 +282,6 @@ footer { text-align: center; padding: 30px; font-size: .8rem; opacity: .55; posi
   .showcase .card { --w: 96px; font-size: 10px; transform: rotate(calc(var(--i) * 12deg)); }
   .showcase .card:nth-child(3) { --w: 108px; }
 }
+
+/* 캐릭터 반짝이 */
+.chara .tw { transform-box: fill-box; transform-origin: center; animation: twinkle 2.2s ease-in-out infinite; }
