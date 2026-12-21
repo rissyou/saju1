@@ -50,8 +50,8 @@ function cardEl(card, reversed = false) {
   el.className = "card" + (reversed ? " reversed" : "");
   el.innerHTML = `
     <div class="card-inner">
-      <div class="face back">${cardBackSVG()}</div>
-      ${card ? `<div class="face front">${cardFrontSVG(card)}</div>` : ""}
+      <div class="face back"><img src="img/cards/back.webp" alt="" loading="lazy" decoding="async"></div>
+      ${card ? `<div class="face front"><img src="${cardImg(card)}" alt="${card.ko} (${card.en})"></div>` : ""}
     </div>`;
   return el;
 }
@@ -362,3 +362,12 @@ async function resumeOrder() {
   renderPremium(d.premium);
   $("#table").scrollIntoView({ behavior: "smooth" });
 }
+
+// 카드 그림: 뒤집을 때 검게 비지 않도록 페이지가 열리면 미리 받아 둔다
+function cardImg(card) {
+  return `img/cards/${String(CARDS.indexOf(card)).padStart(2, "0")}.webp`;
+}
+window.addEventListener("load", () => {
+  const preload = () => CARDS.forEach((c) => { const im = new Image(); im.src = cardImg(c); });
+  "requestIdleCallback" in window ? requestIdleCallback(preload) : setTimeout(preload, 500);
+});
