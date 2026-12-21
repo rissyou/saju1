@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Luna Tarot ✦ 달빛 타로</title>
+<title>Luna Tarot ✦ 월광의 달빛 타로</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Gowun+Batang:wght@400;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
@@ -19,8 +19,20 @@
     <p class="tagline">달빛 아래, 당신의 운명을 속삭여 드릴게요</p>
     <div class="showcase" id="showcase" role="button" tabindex="0" aria-label="타로 점 보러 가기"></div>
     <button class="cta hero-cta" id="heroCta">♡ 지금 내 운명 확인하기 ♡</button>
-    <p class="hero-note">22명의 운명의 소녀들이 당신을 기다리고 있어요</p>
+    <p class="hero-note">금빛 22장의 운명 카드가 당신을 기다리고 있어요</p>
   </header>
+
+  <section class="host" aria-labelledby="hostName">
+    <img class="host-photo" src="img/wolgwang-wide.webp" alt="타로 리더 월광 (AI로 만든 가상 인물)" width="1200" height="800">
+    <div class="host-text">
+      <p class="host-kicker">月光 · TAROT READER</p>
+      <h2 id="hostName">월광 <small class="ai-badge">AI 캐릭터</small></h2>
+      <p class="host-bubble">“어서 와요. 달빛이 밝은 밤엔 카드가 더 또렷하게 말해 주거든요. 마음속 질문 하나만 가져와요.”</p>
+      <ul class="host-tags">
+        <li>연애</li><li>재회</li><li>오늘의 메시지</li><li>선택의 갈림길</li>
+      </ul>
+    </div>
+  </section>
 
   <main>
     <section class="panel" id="setup">
@@ -85,10 +97,13 @@
     </div>
   </div>
 
-  <footer>✦ 오락용 타로입니다. 중요한 결정은 스스로의 마음과 함께 ✦</footer>
+  <footer>
+    ✦ 오락용 타로입니다. 중요한 결정은 스스로의 마음과 함께 ✦
+    <small>월광은 AI로 만든 가상 인물이며, 실제 사람이 아니에요.</small>
+  </footer>
 
   <script src="cards.js"></script>
-  <script src="characters.js"></script>
+  <script src="cardart.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

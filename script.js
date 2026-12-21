@@ -50,15 +50,8 @@ function cardEl(card, reversed = false) {
   el.className = "card" + (reversed ? " reversed" : "");
   el.innerHTML = `
     <div class="card-inner">
-      <div class="face back"></div>
-      ${card ? `
-      <div class="face front" style="--h:${card.hue}">
-        <div class="art">${characterSVG(CHARACTERS[CARDS.indexOf(card)], card.hue)}</div>
-        <span class="num">${card.no}</span>
-        <span class="sym">${card.sym}</span>
-        <span class="sparkle s1">✦</span><span class="sparkle s2">✧</span>
-        <div class="name"><b>${card.ko}</b><small>${card.en}</small></div>
-      </div>` : ""}
+      <div class="face back">${cardBackSVG()}</div>
+      ${card ? `<div class="face front">${cardFrontSVG(card)}</div>` : ""}
     </div>`;
   return el;
 }
@@ -171,8 +164,9 @@ function reveal() {
   setTimeout(() => {
     const q = $("#q").value.trim();
     const out = $("#reading");
-    if (q) out.insertAdjacentHTML("beforeend",
-      `<div class="entry summary"><h3>당신의 질문</h3><p>「${escapeHtml(q)}」</p></div>`);
+    out.insertAdjacentHTML("beforeend", hostSay(q
+      ? `「${escapeHtml(q)}」… 좋아요, 이 질문에 카드들이 뭐라고 답하는지 하나씩 읽어 줄게요.`
+      : "질문은 마음속에만 담아 뒀군요. 괜찮아요, 카드는 이미 알고 있으니까요."));
     picks.forEach(({ card, reversed }, i) => {
       out.insertAdjacentHTML("beforeend", `
         <div class="entry" style="animation-delay:${i * .15}s">
@@ -181,8 +175,7 @@ function reveal() {
           <p>${reversed ? card.rev : card.up}</p>
         </div>`);
     });
-    out.insertAdjacentHTML("beforeend",
-      `<div class="entry summary"><h3>✦ 루나의 한마디 ✦</h3><p>${summary()}</p></div>`);
+    out.insertAdjacentHTML("beforeend", hostSay(summary(), "✦ 월광의 한마디 ✦"));
     showPremiumOffer();
     $("#hint").textContent = "";
     $("#again").classList.remove("hidden");
@@ -196,6 +189,18 @@ function summary() {
   if (ratio >= .5) return "흐름은 좋아요. 작은 그림자만 조심하면 원하는 결과에 닿을 거예요.";
   if (ratio > 0) return "지금은 조금 흔들리는 시기. 하지만 달이 차오르듯 곧 회복될 거예요.";
   return "시련의 카드들이지만, 가장 어두운 밤 뒤에 가장 밝은 새벽이 와요. 힘내요 ✧";
+}
+
+/* 타로 리더 월광의 말풍선 (text는 이미 안전하게 처리된 HTML) */
+function hostSay(text, title = "") {
+  return `
+    <div class="entry host-say">
+      <img src="img/wolgwang-avatar.webp" alt="" width="56" height="56">
+      <div>
+        <p class="host-say-name">${title || "월광"}</p>
+        <p>${text}</p>
+      </div>
+    </div>`;
 }
 
 function escapeHtml(s) {
